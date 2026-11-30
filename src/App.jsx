@@ -1,68 +1,57 @@
 import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import SectionIntro from './components/SectionIntro';
-import SectionTask from './components/SectionTask';
-import SectionProcess from './components/SectionProcess';
-import SectionEvaluation from './components/SectionEvaluation';
-import SectionFeedback from './components/SectionFeedback';
-import SectionConclusion from './components/SectionConclusion';
-import SectionTeam from './components/SectionTeam';
-import Footer from './components/Footer';
-import LoginModal from './components/LoginModal';
+import PublicLanding from './components/PublicLanding';
+import StudentDashboard from './components/StudentDashboard';
+import TeacherDashboard from './components/TeacherDashboard';
+import AuthModal from './components/AuthModal';
 import StudentManualModal from './components/StudentManualModal';
+import Footer from './components/Footer';
 
 export default function App() {
-  const [activeSection, setActiveSection] = useState('intro');
-  const [studentUser, setStudentUser] = useState(null);
-  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [authUser, setAuthUser] = useState(null);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authModalInitialRole, setAuthModalInitialRole] = useState('estudiante');
   const [isManualModalOpen, setIsManualModalOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('');
 
-  // Initialize student from localStorage
+  // Load auth user from localStorage upon mount
   useEffect(() => {
-    const savedStudent = localStorage.getItem('sql_webquest_student');
-    if (savedStudent) {
+    const savedAuth = localStorage.getItem('sql_webquest_auth');
+    if (savedAuth) {
       try {
-        setStudentUser(JSON.parse(savedStudent));
+        const parsed = JSON.parse(savedAuth);
+        setAuthUser(parsed);
+        setActiveSection(parsed.userType === 'docente' ? 'docente-rubrica' : 'estudiante-inicio');
       } catch (e) {
-        console.error('Error parsing stored student data', e);
+        console.error('Error parsing stored auth data', e);
       }
     }
   }, []);
 
   const handleLogin = (user) => {
-    setStudentUser(user);
+    setAuthUser(user);
+    const targetSection = user.userType === 'docente' ? 'docente-rubrica' : 'estudiante-inicio';
+    setActiveSection(targetSection);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('sql_webquest_student');
-    setStudentUser(null);
+    localStorage.removeItem('sql_webquest_auth');
+    setAuthUser(null);
+    setActiveSection('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Track active section on scroll
-  useEffect(() => {
-    const handleScroll = () => {
-      const sections = ['intro', 'tarea', 'proceso', 'evaluacion', 'retroalimentacion', 'conclusion', 'equipo'];
-      const scrollPosition = window.scrollY + 200;
-
-      for (const sectionId of sections) {
-        const element = document.getElementById(sectionId);
-        if (element) {
-          const top = element.offsetTop;
-          const height = element.offsetHeight;
-          if (scrollPosition >= top && scrollPosition < top + height) {
-            setActiveSection(sectionId);
-            break;
-          }
-        }
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  const handleOpenLogin = (role = 'estudiante') => {
+    setAuthModalInitialRole(role);
+    setIsAuthModalOpen(true);
+  };
 
   const scrollToSection = (sectionId) => {
+    if (sectionId === 'top') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     const element = document.getElementById(sectionId);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
@@ -72,64 +61,80 @@ export default function App() {
 
   const handleScrollTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    setActiveSection('intro');
   };
+
+  // Scroll spy to update active section in Navbar
+  useEffect(() => {
+    const handleScroll = () => {
+      if (!authUser) return;
+      const sectionIds = authUser.userType === 'docente'
+        ? ['docente-rubrica', 'docente-checkpoints', 'docente-equipo']
+        : ['estudiante-inicio', 'estudiante-tarea', 'estudiante-proceso', 'estudiante-recursos', 'estudiante-feedback', 'estudiante-conclusion'];
+
+      const scrollPosition = window.scrollY + 200;
+
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el) {
+          const top = el.offsetTop;
+          const height = el.offsetHeight;
+          if (scrollPosition >= top && scrollPosition < top + height) {
+            setActiveSection(id);
+            break;
+          }
+        }
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [authUser]);
 
   return (
     <div className="min-h-screen bg-[#090d16] text-slate-100 flex flex-col font-sans selection:bg-cyan-500/30 selection:text-cyan-200">
-      {/* Sticky Top Navbar */}
-      <Navbar 
-        activeSection={activeSection} 
+      
+      {/* Dynamic Role-Based Navbar */}
+      <Navbar
+        activeSection={activeSection}
         onNavigate={scrollToSection}
-        studentUser={studentUser}
-        onOpenLogin={() => setIsLoginModalOpen(true)}
+        authUser={authUser}
+        onOpenLogin={handleOpenLogin}
         onLogout={handleLogout}
         onOpenManual={() => setIsManualModalOpen(true)}
       />
 
-      {/* Main Content Sections */}
+      {/* Main Dynamic Landing Views */}
       <main className="flex-1">
-        <Hero 
-          onStartMission={() => scrollToSection('intro')}
-          onGoToRubric={() => scrollToSection('evaluacion')}
-          onOpenManual={() => setIsManualModalOpen(true)}
-          onOpenLogin={() => setIsLoginModalOpen(true)}
-          studentUser={studentUser}
-        />
-
-        {/* 1. Introducción */}
-        <SectionIntro />
-
-        {/* 2. Tarea */}
-        <SectionTask />
-
-        {/* 3. Proceso y Recursos Tecnológicos */}
-        <SectionProcess />
-
-        {/* 4. Evaluación (Rúbrica Interactiva) */}
-        <SectionEvaluation />
-
-        {/* 5. Retroalimentación y Mejora Continua */}
-        <SectionFeedback 
-          studentUser={studentUser}
-          onOpenLogin={() => setIsLoginModalOpen(true)}
-        />
-
-        {/* 6. Conclusión */}
-        <SectionConclusion />
-
-        {/* 7. Equipo y Evidencias Colaborativas */}
-        <SectionTeam />
+        {!authUser ? (
+          /* 1. Vista Pública de Entrada (Selección de Perfil) */
+          <PublicLanding
+            onSelectRole={handleOpenLogin}
+            onOpenManual={() => setIsManualModalOpen(true)}
+          />
+        ) : authUser.userType === 'docente' ? (
+          /* 2. Portal Exclusivo Docente / Facilitador */
+          <TeacherDashboard
+            authUser={authUser}
+            onOpenManual={() => setIsManualModalOpen(true)}
+          />
+        ) : (
+          /* 3. Portal Exclusivo Estudiante */
+          <StudentDashboard
+            authUser={authUser}
+            onOpenManual={() => setIsManualModalOpen(true)}
+          />
+        )}
       </main>
 
-      {/* Footer */}
+      {/* Global Footer */}
       <Footer onScrollTop={handleScrollTop} />
 
-      {/* Student Login Modal */}
-      <LoginModal 
-        isOpen={isLoginModalOpen}
-        onClose={() => setIsLoginModalOpen(false)}
+      {/* Auth / Role Switch Modal */}
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
         onLogin={handleLogin}
+        initialRole={authModalInitialRole}
       />
 
       {/* Student Comprehensive Manual Modal */}

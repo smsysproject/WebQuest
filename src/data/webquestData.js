@@ -8,6 +8,21 @@ export const WEBQUEST_SECTIONS = [
   { id: 'equipo', label: '7. Equipo y Evidencias', shortLabel: 'Equipo', icon: 'Users' }
 ];
 
+export const STUDENT_SECTIONS = [
+  { id: 'estudiante-inicio', label: '1. Escenario y Objetivos', shortLabel: 'Inicio & Escenario', icon: 'Sparkles' },
+  { id: 'estudiante-tarea', label: '2. Mi Tarea y Roles', shortLabel: 'Tarea & Roles', icon: 'Target' },
+  { id: 'estudiante-proceso', label: '3. Proceso (4 Fases)', shortLabel: '4 Fases & T-SQL', icon: 'Workflow' },
+  { id: 'estudiante-recursos', label: '4. Materiales de Apoyo', shortLabel: 'Recursos', icon: 'BookOpen' },
+  { id: 'estudiante-feedback', label: '5. Autoevaluación y Pares', shortLabel: 'Autoevaluación', icon: 'MessageSquareCheck' },
+  { id: 'estudiante-conclusion', label: '6. Conclusión', shortLabel: 'Conclusión', icon: 'Award' }
+];
+
+export const TEACHER_SECTIONS = [
+  { id: 'docente-rubrica', label: '1. Rúbrica de Evaluación', shortLabel: 'Rúbrica (100 Pts)', icon: 'Award' },
+  { id: 'docente-checkpoints', label: '2. Checkpoints y Recursos', shortLabel: 'Checkpoints Docentes', icon: 'Flag' },
+  { id: 'docente-equipo', label: '3. Grupo 8 y Evidencias', shortLabel: 'Equipo y Evidencias', icon: 'Users' }
+];
+
 export const LEARNING_OBJECTIVES = [
   {
     id: 1,
